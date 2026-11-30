@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A Letter for Tanu</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#14122b;--dusk:#2a1f4d;--moon:#f3ebdd;--lantern:#ffc9a8;--rose:#e8718d;--mist:#a79bc9;--serif:'Fraunces',Georgia,serif;--hand:'Caveat','Segoe Script',cursive}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{min-height:100vh;background:linear-gradient(180deg,var(--night),var(--dusk) 55%,#3b2455);color:var(--moon);font-family:var(--serif);line-height:1.6}
+main{max-width:980px;margin:auto;padding:clamp(2rem,6vw,4rem) 1.25rem 5rem}
+.top a{color:var(--lantern);text-decoration:none;font-family:var(--hand);font-size:1.25rem}
+h1{text-align:center;font-size:clamp(2.2rem,7vw,4rem);font-style:italic;font-weight:400;margin:1rem 0 2.5rem;text-shadow:0 0 25px rgba(255,201,168,.3)}
+.letter{max-width:680px;margin:0 auto 4rem;padding:clamp(1.5rem,5vw,3rem);background:var(--moon);color:var(--night);border-radius:.4rem 1.6rem 1.6rem 1.6rem;box-shadow:0 20px 50px rgba(0,0,0,.35),0 0 60px rgba(255,201,168,.18);transform:rotate(-.3deg)}
+.letter p{font-family:var(--hand);font-size:clamp(1.35rem,3.8vw,1.75rem);line-height:1.55;margin-bottom:.9rem;white-space:pre-wrap}
+.letter .signature{text-align:right;margin-top:1.5rem;color:#b2455f}
+.opening{min-height:78vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.opening h1{margin-bottom:.75rem}
+.opening p{color:var(--mist);font-family:var(--hand);font-size:1.35rem;margin-bottom:1.5rem}
+.opening-gallery{width:min(100%,760px);display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.6rem;margin:0 auto 1.3rem}
+.opening-gallery figure{height:clamp(90px,18vw,165px);overflow:hidden;border:1px solid rgba(255,201,168,.3);border-radius:.8rem;box-shadow:0 8px 24px rgba(0,0,0,.24);opacity:0;transform:translateY(16px) scale(.86);animation:photoPop .7s cubic-bezier(.2,.8,.2,1) forwards;animation-delay:var(--delay)}
+.opening-gallery img{width:100%;height:100%;object-fit:cover}
+.open-letter{padding:.95rem 2rem;border:1px solid rgba(255,201,168,.6);border-radius:999px;background:rgba(232,113,141,.24);color:var(--moon);font:600 1.05rem var(--serif);cursor:pointer;box-shadow:0 0 28px rgba(232,113,141,.38);opacity:0;animation:fadeLove .8s ease forwards;animation-delay:4s}
+.open-letter:hover{background:rgba(232,113,141,.38);transform:translateY(-2px)}
+.love-story{display:none}
+.love-story.open{display:block}
+.love-story .letter{position:relative;animation:letterIn .9s ease both}
+.close-letter{display:block;margin:1.2rem auto 0;padding:.7rem 1.4rem;border:0;border-radius:999px;background:var(--night);color:var(--moon);font:600 .95rem var(--serif);cursor:pointer}
+.gallery figure{opacity:0;transform:translateY(24px) scale(.96);transition:opacity 1s ease,transform 1s ease}
+.gallery figure.reveal{opacity:1;transform:translateY(0) scale(1)}
+.final-love{position:fixed;inset:0;z-index:30;display:none;place-items:center;text-align:center;background:rgba(20,18,43,.94)}
+.final-love.open{display:grid;animation:fadeLove 1.2s ease both}
+.final-love h2{font-family:var(--hand);font-size:clamp(3.2rem,12vw,8rem);color:var(--lantern);text-shadow:0 0 25px rgba(232,113,141,.75)}
+@keyframes letterIn{from{opacity:0;transform:translateY(35px) scale(.96) rotate(-.3deg)}to{opacity:1;transform:translateY(0) scale(1) rotate(-.3deg)}}
+@keyframes fadeLove{from{opacity:0}to{opacity:1}}
+@keyframes photoPop{to{opacity:1;transform:translateY(0) scale(1)}}
+.gallery-title{text-align:center;margin-bottom:.5rem;font-size:clamp(1.8rem,5vw,2.6rem)}
+.gallery-sub{text-align:center;color:var(--mist);font-family:var(--hand);font-size:1.25rem;margin-bottom:1.5rem}
+.gallery{columns:3 220px;column-gap:1rem}
+.gallery figure{break-inside:avoid;margin:0 0 1rem;border-radius:1.1rem;overflow:hidden;background:rgba(243,235,221,.08);border:1px solid rgba(243,235,221,.12);box-shadow:0 12px 30px rgba(0,0,0,.18)}
+.gallery img{display:block;width:100%;height:auto;cursor:pointer;transition:transform .35s,filter .35s}
+.gallery figure:hover img{transform:scale(1.025);filter:brightness(1.08)}
+.lightbox{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:1.25rem;background:rgba(10,8,25,.92)}
+.lightbox.open{display:grid}
+.lightbox img{max-width:min(92vw,1000px);max-height:88vh;border-radius:.8rem;box-shadow:0 20px 70px rgba(0,0,0,.55)}
+.lightbox button{position:absolute;top:1rem;right:1rem;width:44px;height:44px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(20,18,43,.75);color:white;font-size:1.5rem;cursor:pointer}
+@media(max-width:560px){.gallery{columns:2 140px}.letter{transform:none}.opening-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:.45rem}.opening-gallery figure{height:clamp(100px,32vw,150px)}}
+</style>
+</head>
+<body>
+<main>
+  <div class="top"><a href="index.html">&larr; Back to the beginning</a></div>
+  <section class="opening" id="opening">
+    <h1>A Letter for Tanu</h1>
+    <p>Our little moments, before a few words from my heart.</p>
+    <div class="opening-gallery" id="openingGallery" aria-label="Photos of Raj and Tanu"></div>
+    <button class="open-letter" id="openLetter">Open Your Letter</button>
+  </section>
+  <section class="love-story" id="loveStory">
+    <article class="letter" id="letter">
+      <p>Dear Tanu,</p>
+      <p>I honestly don't know how to put everything I feel into words, but there's one thing I want you to know: I'm genuinely sorry for hurting you. I know I've made you question things that you never should have had to question, and perhaps I've given you reasons to doubt me. But trust me, hurting you was never something I wanted....</p>
+      <p>Do you remember 10th September? The day I proposed to you? I still remember that date because it means so much to me. That was the day I gathered the courage to tell you that I wanted you in my life. And even today, my feelings haven't changed....</p>
+      <p>You're my first girlfriend, Tanu, but I don't want you to be just a first chapter in my life. I want to build something beautiful with you, something that doesn't fade with time. I know love isn't just about saying those three words. It's about respect, honesty, loyalty, understanding and making someone feel secure......</p>
+      <p>When you say that you don't trust me anymore, it makes me realise how badly I've hurt someone whose trust means so much to me. I know I cannot ask you to trust me just because I'm saying sorry. I understand that trust has to be earned, and I'm ready to earn it through my actions, not just promises.....</p>
+      <p>I don't want you to ever feel that you're replaceable, that you're not enough, or that your place in my life is uncertain. You matter to me more than I sometimes manage to express......</p>
+      <p>Tanu, I fucking love you. Not just on the good days, not just when everything is perfect, but even when things get difficult. I want to understand you better, become a better person and give you the kind of love that comes with peace, not constant doubts.</p>
+      <p>I'm not asking you to forget what happened overnight. Take your time, feel what you need to feel. I just hope that someday my actions will make you believe in my words again.</p>
+      <p>And if there's one thing I want you to remember, it's this: I chose you on 10th September, and I still choose you today. Not out of habit, not out of fear of losing you, but because I genuinely want you in my life.</p>
+      <p>I'm sorry for hurting you, Tanu. You deserve to feel loved, respected and secure.</p>
+      <p class="signature">Always yours, Raj</p>
+    </article>
+    <h2 class="gallery-title">Our Beautiful Moments</h2>
+    <p class="gallery-sub">Every picture is a little piece of us.</p>
+    <div class="gallery" id="gallery"></div>
+    <button class="close-letter" id="closeLetter">Close Letter</button>
+  </section>
+</main>
+<div class="final-love" id="finalLove"><h2>I Love You, Tanu</h2></div>
+<audio id="loveSong" src="music/our-song.mp3" loop preload="auto"></audio>
+<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
+  <button id="closeLightbox" aria-label="Close photo">&times;</button>
+  <img id="lightboxImage" alt="">
+</div>
+<script>
+const photos = [
+  "images/couple-1.jpeg",
+  "images/couple-2.jpeg",
+  "images/couple-3.jpeg",
+  "images/couple-4.jpeg",
+  "images/couple-5.jpeg",
+  "images/couple-6.jpeg",
+  "images/couple-7.jpeg",
+  "images/couple-8.jpeg",
+  "images/couple-9.jpeg",
+  "images/couple-10.jpeg"
+];
+const gallery = document.getElementById("gallery");
+const openingGallery = document.getElementById("openingGallery");
+photos.forEach((src, index)=>{
+  const preview=document.createElement("figure");
+  const previewImage=document.createElement("img");
+  previewImage.src=src;
+  previewImage.alt="Raj and Tanu, photo "+(index+1);
+  preview.style.setProperty("--delay",(index*.35)+"s");
+  preview.appendChild(previewImage);
+  openingGallery.appendChild(preview);
+
+  const figure=document.createElement("figure");
+  const img=document.createElement("img");
+  img.src=src;
+  img.alt="Tanu and Raj moment "+(index+1);
+  img.loading="lazy";
+  img.addEventListener("click",()=>openPhoto(src,img.alt));
+  figure.appendChild(img);
+  gallery.appendChild(figure);
+});
+const opening=document.getElementById("opening");
+const loveStory=document.getElementById("loveStory");
+const song=document.getElementById("loveSong");
+let storyOpen=false;
+function fadeInSong(){
+  if(!song.getAttribute("src"))return;
+  song.volume=0;
+  song.play().catch(()=>{});
+  let volume=0;
+  const timer=setInterval(()=>{
+    volume=Math.min(1,volume+.025);
+    song.volume=volume;
+    if(volume>=1)clearInterval(timer);
+  },100);
+}
+function fadeOutSong(){
+  if(!song.getAttribute("src"))return;
+  let volume=song.volume;
+  const timer=setInterval(()=>{
+    volume=Math.max(0,volume-(1/35));
+    song.volume=volume;
+    if(volume<=0){clearInterval(timer);song.pause();song.currentTime=0;}
+  },100);
+}
+document.getElementById("openLetter").addEventListener("click",()=>{
+  if(storyOpen)return;
+  storyOpen=true;
+  opening.style.display="none";
+  loveStory.classList.add("open");
+  fadeInSong();
+  document.querySelector(".letter").scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("closeLetter").addEventListener("click",()=>{
+  loveStory.classList.remove("open");
+  opening.style.display="flex";
+  document.getElementById("finalLove").classList.add("open");
+  fadeOutSong();
+  setTimeout(()=>{
+    document.getElementById("finalLove").classList.remove("open");
+    storyOpen=false;
+  },3500);
+});
+const observer=new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("reveal");
+      observer.unobserve(entry.target);
+    }
+  });
+},{threshold:.15});
+document.querySelectorAll(".gallery figure").forEach(figure=>observer.observe(figure));
+const lightbox=document.getElementById("lightbox");
+const lightboxImage=document.getElementById("lightboxImage");
+function openPhoto(src,alt){lightboxImage.src=src;lightboxImage.alt=alt;lightbox.classList.add("open")}
+document.getElementById("closeLightbox").addEventListener("click",()=>lightbox.classList.remove("open"));
+lightbox.addEventListener("click",event=>{if(event.target===lightbox)lightbox.classList.remove("open")});
+document.addEventListener("keydown",event=>{if(event.key==="Escape")lightbox.classList.remove("open")});
+</script>
+</body>
+</html>

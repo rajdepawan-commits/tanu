@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Our Sky</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Caveat:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --night:#14122b; --dusk:#2a1f4d; --moon:#f3ebdd; --lantern:#ffc9a8; --rose:#e8718d; --mist:#a79bc9;
+  --serif:'Fraunces',Georgia,serif; --hand:'Caveat','Segoe Script',cursive;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:linear-gradient(180deg,var(--night) 0%,var(--dusk) 55%,#3b2455 100%);color:var(--moon);font-family:var(--serif);line-height:1.6;min-height:100vh}
+#stars{position:fixed;inset:0;z-index:0;pointer-events:none}
+main{position:relative;z-index:1}
+section{padding:clamp(3rem,8vw,6rem) 1.25rem;max-width:960px;margin:0 auto}
+h1,h2{font-weight:600;line-height:1.15}
+h2{font-size:clamp(1.8rem,5vw,2.6rem);margin-bottom:.5rem}
+.sub{color:var(--mist);max-width:56ch;margin-bottom:2rem}
+a:focus-visible,button:focus-visible{outline:3px solid var(--lantern);outline-offset:3px}
+
+/* hero + timer */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.names{font-family:var(--hand);font-size:clamp(1.6rem,5vw,2.4rem);color:var(--lantern)}
+.hero h1{font-size:clamp(2.2rem,7vw,4rem);margin:.4rem 0 2rem;font-style:italic;font-weight:400}
+.timer{display:grid;grid-template-columns:repeat(6,1fr);gap:.5rem;max-width:760px;margin:0 auto}
+.unit{padding:1rem .25rem;border-radius:1.2rem;background:rgba(243,235,221,.06);border:1px solid rgba(243,235,221,.14)}
+.unit b{display:block;font-size:clamp(1.7rem,6vw,3rem);font-weight:600;font-variant-numeric:tabular-nums;color:var(--moon)}
+.unit span{font-size:.85rem;color:var(--mist)}
+.unit.sec b{color:var(--rose)}
+.total{margin-top:1.5rem;color:var(--mist)}
+.total strong{color:var(--lantern);font-weight:600}
+.since{font-family:var(--hand);font-size:1.5rem;color:var(--lantern);margin-top:.25rem}
+.sky-btn{display:inline-block;margin-top:2rem;padding:.85rem 1.8rem;border:1px solid rgba(255,201,168,.55);border-radius:2rem;background:rgba(232,113,141,.18);color:var(--moon);font:600 1rem var(--serif);text-decoration:none;box-shadow:0 0 22px rgba(232,113,141,.35);transition:transform .2s,background .2s}
+.sky-btn:hover{transform:translateY(-2px);background:rgba(232,113,141,.32)}
+@media(max-width:560px){.timer{grid-template-columns:repeat(3,1fr)}}
+
+/* constellation */
+.sky{position:relative;height:min(78vh,560px);border-radius:1.5rem;background:radial-gradient(ellipse at 30% 20%,rgba(232,113,141,.12),transparent 60%),rgba(20,18,43,.55);border:1px solid rgba(243,235,221,.12);overflow:hidden}
+.sky svg{position:absolute;inset:0;width:100%;height:100%}
+.sky line{stroke:rgba(255,201,168,.35);stroke-width:1;stroke-dasharray:3 5}
+.star{position:absolute;transform:translate(-50%,-50%);background:none;border:0;cursor:pointer;color:var(--moon);text-align:center;font-family:var(--hand);font-size:1.15rem;width:110px}
+.star i{display:block;width:16px;height:16px;margin:0 auto 2px;background:var(--lantern);clip-path:polygon(50% 0,61% 35%,98% 35%,68% 57%,79% 91%,50% 70%,21% 91%,32% 57%,2% 35%,39% 35%);filter:drop-shadow(0 0 6px var(--lantern));transition:transform .25s}
+.star:hover i,.star:focus-visible i{transform:scale(1.8) rotate(18deg)}
+.hint{font-family:var(--hand);color:var(--mist);margin-top:.75rem;font-size:1.2rem}
+
+dialog{margin:auto;max-width:min(92vw,460px);width:100%;border:0;border-radius:1.4rem;background:var(--moon);color:var(--night);padding:0;overflow:hidden}
+dialog::backdrop{background:rgba(10,8,25,.75)}
+dialog img{display:block;width:100%;max-height:280px;object-fit:cover}
+.mbody{padding:1.5rem}
+.mdate{font-family:var(--hand);font-size:1.3rem;color:#b2455f}
+.mbody h3{font-size:1.6rem;margin:.1rem 0 .6rem}
+.close{display:block;margin:0 1.5rem 1.5rem auto;padding:.5rem 1.2rem;border:0;border-radius:2rem;background:var(--night);color:var(--moon);font:inherit;cursor:pointer}
+
+/* reasons */
+.reason{min-height:9rem;display:flex;align-items:center;justify-content:center;text-align:center;padding:1.5rem;border-radius:1.5rem;background:rgba(243,235,221,.06);border:1px dashed rgba(255,201,168,.45);font-size:clamp(1.3rem,4vw,1.8rem);font-style:italic}
+.btn{margin-top:1rem;padding:.8rem 1.6rem;border:0;border-radius:2rem;background:var(--rose);color:#fff;font:600 1rem var(--serif);cursor:pointer}
+.btn:hover{background:#f0829b}
+
+/* next dates */
+.next{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem}
+.next div{padding:1.4rem;border-radius:1.2rem;background:rgba(243,235,221,.06)}
+.next b{font-size:2.4rem;color:var(--lantern);display:block}
+
+/* letter */
+.letter{background:var(--moon);color:var(--night);padding:clamp(1.5rem,5vw,3rem);border-radius:.4rem 1.6rem 1.6rem 1.6rem;transform:rotate(-.6deg);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+.letter p{font-family:var(--hand);font-size:clamp(1.35rem,3.6vw,1.7rem);line-height:1.5;margin-bottom:.8rem}
+footer{text-align:center;padding:3rem 1rem;color:var(--mist);font-family:var(--hand);font-size:1.3rem;position:relative;z-index:1}
+
+/* background + glow */
+#bg{position:fixed;inset:0;z-index:-2;background-size:cover;background-position:center}
+#bg video{width:100%;height:100%;object-fit:cover}
+#veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(ellipse at 50% 0%,rgba(232,113,141,.22),transparent 55%),radial-gradient(ellipse at 80% 90%,rgba(255,201,168,.12),transparent 50%),linear-gradient(180deg,rgba(20,18,43,.55),rgba(20,18,43,.35) 40%,rgba(42,31,77,.75))}
+#cursor{position:fixed;left:0;top:0;width:320px;height:320px;margin:-160px 0 0 -160px;border-radius:50%;pointer-events:none;z-index:0;background:radial-gradient(circle,rgba(255,201,168,.18),transparent 65%);opacity:0;transition:opacity .4s}
+@media(pointer:coarse){#cursor{display:none}}
+.names{text-shadow:0 0 14px rgba(255,201,168,.8),0 0 40px rgba(232,113,141,.55)}
+.hero h1{text-shadow:0 0 30px rgba(243,235,221,.35)}
+.unit{box-shadow:0 0 24px rgba(255,201,168,.12),inset 0 0 18px rgba(255,201,168,.06);backdrop-filter:blur(6px)}
+.unit b{text-shadow:0 0 12px rgba(255,201,168,.7),0 0 32px rgba(255,201,168,.35)}
+.unit.sec b{text-shadow:0 0 14px rgba(232,113,141,.9),0 0 38px rgba(232,113,141,.6);animation:beat 1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.07)}}
+.total strong,.since{text-shadow:0 0 14px rgba(255,201,168,.6)}
+.sky{box-shadow:0 0 60px rgba(232,113,141,.18),inset 0 0 50px rgba(255,201,168,.05)}
+.sky line{filter:drop-shadow(0 0 4px rgba(255,201,168,.8))}
+.star{padding:0;text-shadow:0 0 10px rgba(255,201,168,.8)}
+.star::before{content:"";position:absolute;left:50%;top:8px;width:80px;height:80px;transform:translate(-50%,-50%);background:radial-gradient(circle,rgba(255,201,168,.6),rgba(232,113,141,.15) 45%,transparent 68%);animation:halo 3.2s ease-in-out infinite;animation-delay:var(--d,0s);pointer-events:none}
+@keyframes halo{50%{opacity:.35;transform:translate(-50%,-50%) scale(1.35)}}
+.star i{filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 10px var(--lantern)) drop-shadow(0 0 22px var(--rose))}
+dialog{box-shadow:0 0 70px rgba(255,201,168,.45),0 0 140px rgba(232,113,141,.3)}
+dialog video{display:block;width:100%;max-height:60vh;background:#000}
+.reason{box-shadow:0 0 40px rgba(232,113,141,.18);text-shadow:0 0 16px rgba(255,201,168,.35)}
+.btn{box-shadow:0 0 22px rgba(232,113,141,.7)}
+.letter{box-shadow:0 0 60px rgba(255,201,168,.25),0 20px 50px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="veil"></div><div id="cursor"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<main>
+
+<section class="hero">
+  <div class="names" id="names"></div>
+  <h1>We’re together, and the count goes on.</h1>
+  <div class="timer" role="timer" aria-live="off">
+    <div class="unit"><b id="t-y">0</b><span>years</span></div>
+    <div class="unit"><b id="t-m">0</b><span>months</span></div>
+    <div class="unit"><b id="t-d">0</b><span>days</span></div>
+    <div class="unit"><b id="t-h">0</b><span>hours</span></div>
+    <div class="unit"><b id="t-mi">0</b><span>minutes</span></div>
+    <div class="unit sec"><b id="t-s">0</b><span>seconds</span></div>
+  </div>
+  <p class="total"><strong id="t-days">0</strong> days, or <strong id="t-hours">0</strong> hours, together.</p>
+  <p class="since" id="since"></p>
+  <a class="sky-btn" href="sky.html">Enter Our Space</a>
+</section>
+
+<section id="reasons">
+  <h2>Reasons I love you</h2>
+  <p class="sub">Press the button for a new reason.</p>
+  <div class="reason" id="reason">Press the button.</div>
+  <button class="btn" id="reasonBtn">One more reason</button>
+</section>
+
+<section id="next">
+  <h2>Coming up</h2>
+  <div class="next">
+    <div><b id="n-month">0</b>days until our next monthsary</div>
+    <div><b id="n-year">0</b>days until our next anniversary</div>
+  </div>
+</section>
+
+</main>
+<footer id="foot"></footer>
+
+<script>
+/* ============ EDIT ONLY THIS BLOCK ============ */
+const CONFIG = {
+  you: "Raj",
+  her: "Tanu",                            // <-- your girlfriend's name
+  start: "2026-09-10T09:20:00",           // <-- relationship start: YYYY-MM-DDTHH:MM:SS (local time)
+  background: "",                         // <-- image or video path, e.g. "img/bg.jpg" or "img/bg.mp4" (empty = default night sky)
+  footer: "Every day with you is a new memory.",
+  reasons: [
+    "Your smile fixes my whole day.",
+    "You accept me exactly as I am.",
+    "Even our silences feel good with you.",
+    "You listen to me closely, even when I’m being random."
+  ]
+};
+/* ============================================== */
+
+const start = new Date(CONFIG.start);
+const $ = id => document.getElementById(id);
+$("names").textContent = CONFIG.you + " ♥ " + CONFIG.her;
+$("foot").textContent = CONFIG.footer;
+$("since").textContent = "Since " + start.toLocaleDateString("en-IN",{day:"numeric",month:"long",year:"numeric"});
+
+/* ---- live timer (calendar-accurate years/months/days) ---- */
+function daysInMonth(y, m){ return new Date(y, m + 1, 0).getDate(); }
+function diff(a, b){
+  let y = b.getFullYear() - a.getFullYear();
+  let mo = b.getMonth() - a.getMonth();
+  let d = b.getDate() - a.getDate();
+  let h = b.getHours() - a.getHours();
+  let mi = b.getMinutes() - a.getMinutes();
+  let s = b.getSeconds() - a.getSeconds();
+  if (s < 0){ s += 60; mi--; }
+  if (mi < 0){ mi += 60; h--; }
+  if (h < 0){ h += 24; d--; }
+  if (d < 0){ d += daysInMonth(b.getFullYear(), b.getMonth() - 1); mo--; }
+  if (mo < 0){ mo += 12; y--; }
+  return {y, mo, d, h, mi, s};
+}
+function tick(){
+  const now = new Date();
+  if (now < start){ return; }
+  const t = diff(start, now);
+  $("t-y").textContent = t.y; $("t-m").textContent = t.mo; $("t-d").textContent = t.d;
+  $("t-h").textContent = t.h; $("t-mi").textContent = t.mi; $("t-s").textContent = t.s;
+  const ms = now - start;
+  $("t-days").textContent = Math.floor(ms / 864e5).toLocaleString("en-IN");
+  $("t-hours").textContent = Math.floor(ms / 36e5).toLocaleString("en-IN");
+  nextDates(now);
+}
+function nextDates(now){
+  const day0 = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  let nm = new Date(now.getFullYear(), now.getMonth(), start.getDate());
+  if (nm < day0) nm = new Date(now.getFullYear(), now.getMonth() + 1, start.getDate());
+  let ny = new Date(now.getFullYear(), start.getMonth(), start.getDate());
+  if (ny < day0) ny = new Date(now.getFullYear() + 1, start.getMonth(), start.getDate());
+  $("n-month").textContent = Math.round((nm - day0) / 864e5);
+  $("n-year").textContent = Math.round((ny - day0) / 864e5);
+}
+tick(); setInterval(tick, 1000);
+
+/* ---- reasons ---- */
+let ri = -1;
+$("reasonBtn").addEventListener("click", () => {
+  let n; do { n = Math.floor(Math.random() * CONFIG.reasons.length); } while (n === ri && CONFIG.reasons.length > 1);
+  ri = n; $("reason").textContent = CONFIG.reasons[n];
+});
+
+/* ---- custom background (image or video) ---- */
+if (CONFIG.background){
+  const bg = $("bg");
+  if (/\.(mp4|webm|mov)$/i.test(CONFIG.background)){
+    const v = document.createElement("video");
+    v.src = CONFIG.background; v.autoplay = true; v.muted = true; v.loop = true; v.playsInline = true;
+    bg.appendChild(v); v.play().catch(() => {});
+  } else { bg.style.backgroundImage = 'url("' + CONFIG.background + '")'; }
+}
+/* ---- cursor glow ---- */
+const cur = $("cursor");
+addEventListener("pointermove", e => { cur.style.opacity = 1; cur.style.transform = "translate(" + e.clientX + "px," + e.clientY + "px)"; });
+/* ---- twinkling background ---- */
+const cv = $("stars"), cx = cv.getContext("2d");
+let stars = [];
+function resize(){
+  cv.width = innerWidth; cv.height = innerHeight;
+  stars = Array.from({length: Math.floor(innerWidth * innerHeight / 9000)}, () => ({
+    x: Math.random() * cv.width, y: Math.random() * cv.height,
+    r: Math.random() * 1.3 + .2, p: Math.random() * 6.28, s: Math.random() * .02 + .005
+  }));
+  draw(0);
+}
+function draw(t){
+  cx.clearRect(0, 0, cv.width, cv.height);
+  for (const s of stars){
+    cx.globalAlpha = .35 + .65 * Math.abs(Math.sin(s.p + t * s.s));
+    cx.fillStyle = "#f3ebdd"; cx.shadowColor = "#ffc9a8"; cx.shadowBlur = s.r > 1 ? 8 : 0;
+    cx.beginPath(); cx.arc(s.x, s.y, s.r, 0, 6.28); cx.fill();
+  }
+}
+resize(); addEventListener("resize", resize);
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches){
+  (function loop(t){ draw(t / 16); requestAnimationFrame(loop); })(0);
+}
+</script>
+</body>
+</html>
