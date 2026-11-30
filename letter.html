@@ -30,6 +30,8 @@ h1{text-align:center;font-size:clamp(2.2rem,7vw,4rem);font-style:italic;font-wei
 .love-story.open{display:block}
 .love-story .letter{position:relative;animation:letterIn .9s ease both}
 .close-letter{display:block;margin:1.2rem auto 0;padding:.7rem 1.4rem;border:0;border-radius:999px;background:var(--night);color:var(--moon);font:600 .95rem var(--serif);cursor:pointer}
+.song-retry{position:fixed;left:1rem;right:1rem;bottom:1rem;z-index:25;max-width:680px;margin:auto;padding:1rem;border:1px solid rgba(255,201,168,.4);border-radius:1rem;background:var(--night);text-align:center;color:var(--mist);box-shadow:0 12px 35px rgba(0,0,0,.4)}
+.song-retry button{margin-top:.6rem;padding:.7rem 1.2rem;border:0;border-radius:999px;background:var(--rose);color:#fff;font:600 .95rem var(--serif);cursor:pointer}
 .gallery figure{opacity:0;transform:translateY(24px) scale(.96);transition:opacity 1s ease,transform 1s ease}
 .gallery figure.reveal{opacity:1;transform:translateY(0) scale(1)}
 .final-love{position:fixed;inset:0;z-index:30;display:none;place-items:center;text-align:center;background:rgba(20,18,43,.94)}
@@ -82,6 +84,10 @@ h1{text-align:center;font-size:clamp(2.2rem,7vw,4rem);font-style:italic;font-wei
 </main>
 <div class="final-love" id="finalLove"><h2>I Love You, Tanu</h2></div>
 <audio id="loveSong" src="music/our-song.mp3" loop preload="auto"></audio>
+<div class="song-retry" id="songRetry" hidden role="status">
+  <p id="songStatus">If the song doesn't start, tap below.</p>
+  <button id="retrySong" type="button">Tap to play the letter song</button>
+</div>
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo preview">
   <button id="closeLightbox" aria-label="Close photo">&times;</button>
   <img id="lightboxImage" alt="">
@@ -122,11 +128,25 @@ photos.forEach((src, index)=>{
 const opening=document.getElementById("opening");
 const loveStory=document.getElementById("loveStory");
 const song=document.getElementById("loveSong");
+const songRetry=document.getElementById("songRetry");
+const songStatus=document.getElementById("songStatus");
+function showSongRetry(error){
+  song.controls=true;
+  songRetry.hidden=false;
+  songStatus.textContent=error.name==="NotAllowedError"?"Tap to play the song on this iPhone.":"Song couldn't start. Use the audio controls below.";
+  if(error.name!=="NotAllowedError")console.error("Letter song playback failed:",error);
+}
+function retryLetterSong(){
+  const attempt=song.play();
+  if(attempt)attempt.then(()=>{songRetry.hidden=true;song.controls=false}).catch(showSongRetry);
+}
+document.getElementById("retrySong").addEventListener("click",retryLetterSong);
 let storyOpen=false;
 function fadeInSong(){
   if(!song.getAttribute("src"))return;
   song.volume=0;
-  song.play().catch(()=>{});
+  const attempt=song.play();
+  if(attempt)attempt.catch(showSongRetry);
   let volume=0;
   const timer=setInterval(()=>{
     volume=Math.min(1,volume+.025);

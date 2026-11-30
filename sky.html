@@ -29,6 +29,8 @@ h1{font-size:clamp(2rem,6vw,3rem);margin-bottom:.35rem}
 .space-music h2{font-family:var(--hand);font-size:1.5rem;font-weight:500;color:var(--lantern);margin-bottom:.65rem}
 .space-music audio{display:block;width:100%}
 .space-music p{color:var(--mist);font-size:.85rem;margin-top:.5rem}
+.music-start{margin:.25rem 0;padding:.75rem 1.3rem;border:0;border-radius:999px;background:var(--rose);color:#fff;font:600 1rem var(--serif);cursor:pointer}
+.music-start[hidden]{display:none}
 dialog{margin:auto;max-width:min(92vw,460px);width:100%;border:0;border-radius:1.4rem;background:var(--moon);color:var(--night);padding:0;overflow:hidden}
 dialog::backdrop{background:rgba(10,8,25,.75)}
 dialog img,dialog video{display:block;width:100%;max-height:60vh;object-fit:cover;background:#000}
@@ -43,16 +45,17 @@ dialog img,dialog video{display:block;width:100%;max-height:60vh;object-fit:cove
   <div class="top"><a href="index.html">&larr; Back</a></div>
   <h1>Our Space</h1>
   <p class="sub">A little space for our moments.</p>
-  <div class="sky" id="sky"><svg id="lines" aria-hidden="true"></svg></div>
-  <p class="hint">Tap the star for our special moment.</p>
   <section class="space-music" aria-label="Our Space music">
     <h2>A song for our space</h2>
-    <audio controls autoplay loop preload="metadata" aria-label="Our Space song">
+    <audio id="spaceSong" controls autoplay loop preload="metadata" aria-label="Our Space song">
       <source src="music/our-space-song.mp3" type="audio/mpeg">
       Your browser does not support audio playback.
     </audio>
-    <p>If autoplay is blocked, press play.</p>
+    <button class="music-start" id="playSpaceSong" type="button">Tap to play our song</button>
+    <p id="spaceSongStatus" aria-live="polite">If sound doesn't start, tap the button.</p>
   </section>
+  <div class="sky" id="sky"><svg id="lines" aria-hidden="true"></svg></div>
+  <p class="hint">Tap the star for our special moment.</p>
   <a class="letter-link" href="letter.html">A Letter for Tanu</a>
 </main>
 <dialog id="dlg">
@@ -76,6 +79,32 @@ const memories = [
 ];
 const sky=document.getElementById("sky"),svg=document.getElementById("lines"),dlg=document.getElementById("dlg");
 const spaceSong=document.querySelector(".space-music audio");
+const playSpaceSong=document.getElementById("playSpaceSong");
+const spaceSongStatus=document.getElementById("spaceSongStatus");
+function tryPlaySpaceSong(){
+  const attempt=spaceSong.play();
+  if(attempt){
+    attempt.then(()=>{
+      playSpaceSong.hidden=true;
+      spaceSongStatus.textContent="Now playing.";
+    }).catch(error=>{
+      playSpaceSong.hidden=false;
+      spaceSongStatus.textContent=error.name==="NotAllowedError"?"Tap the button to start music on this iPhone.":"Song couldn't start. Use the audio player's play control.";
+      if(error.name!=="NotAllowedError")console.error("Our Space song playback failed:",error);
+    });
+  }
+}
+playSpaceSong.addEventListener("click",tryPlaySpaceSong);
+spaceSong.addEventListener("playing",()=>{
+  playSpaceSong.hidden=true;
+  spaceSongStatus.textContent="Now playing.";
+});
+spaceSong.addEventListener("pause",()=>{
+  if(spaceSong.ended)return;
+  playSpaceSong.hidden=false;
+  spaceSongStatus.textContent="Paused. Tap to play our song.";
+});
+tryPlaySpaceSong();
 const letterLink=document.querySelector(".letter-link");
 letterLink.addEventListener("click",event=>{
   if(spaceSong.paused||spaceSong.volume===0)return;
